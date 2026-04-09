@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user information and roles",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Stores quiz questions (D1 and D2)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["multiple_choice", "true_false"] },
+        "topic": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "content": { "type": "string" },
+        "options": {
+          "type": "array",
+          "description": "For D1: list of 4 options. For D2: list of statements."
+        },
+        "correctAnswer": {
+          "type": "object",
+          "description": "For D1: index of correct option. For D2: map of statement index to boolean."
+        },
+        "explanation": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "content", "correctAnswer"]
+    },
+    "QuizResult": {
+      "title": "Quiz Result",
+      "description": "Stores student quiz attempts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "quizId": { "type": "string", "description": "ID of the set or 'random'" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "answers": { "type": "array" },
+        "aiFeedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "score", "createdAt"]
+    },
+    "QuizSet": {
+      "title": "Quiz Set",
+      "description": "A collection of questions forming a specific exam",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "questionIds": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles"
+    },
+    "/questions/{questionId}": {
+      "schema": "Question",
+      "description": "Question bank"
+    },
+    "/quizResults/{resultId}": {
+      "schema": "QuizResult",
+      "description": "Student quiz results"
+    },
+    "/quizSets/{setId}": {
+      "schema": "QuizSet",
+      "description": "Predefined quiz sets"
+    }
+  }
+}
